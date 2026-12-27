@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer - Clothing Brand</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f6fa; padding: 30px; margin: 0; }
+  .container { max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  h1 { color: #4a3f8f; margin: 0; font-size: 24px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7ef; }
+  th { background: #4a3f8f; color: white; }
+  tr:hover { background: #f0eefb; }
+  button { padding: 8px 16px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 14px; }
+  button:hover { opacity: 0.8; }
+  .add-btn { background: #4a3f8f; }
+  .edit-btn { background: #f0a020; margin-right: 6px; }
+  .delete-btn { background: #d64545; }
+  .cancel-btn { background: #888; }
+  .form-box { display: none; background: #f0eefb; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+  .form-box label { display: block; margin-top: 10px; font-weight: bold; }
+  .form-box input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+  .form-buttons { margin-top: 15px; }
+  .message { display: none; background: #e3f6e8; color: #207a3c; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Customer Management</h1>
+    <button class="add-btn" onclick="showForm()">+ Add Customer</button>
+  </div>
+
+  <div class="form-box" id="formBox">
+    <h3 id="formTitle">Add Customer</h3>
+    <label>Name</label>
+    <input type="text" id="nameInput" placeholder="Jaise: Ali Khan">
+    <label>Phone</label>
+    <input type="text" id="phoneInput" placeholder="Jaise: 03001234567">
+    <label>Address</label>
+    <input type="text" id="addressInput" placeholder="Jaise: Lahore">
+    <label>Email</label>
+    <input type="text" id="emailInput" placeholder="Jaise: ali@gmail.com">
+    <div class="form-buttons">
+      <button class="add-btn" onclick="saveCustomer()">Save</button>
+      <button class="cancel-btn" onclick="hideForm()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Customer ID</th>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Address</th>
+        <th>Email</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+</div>
+<script>
+var customers = [
+  { id: 1, name: "Tooba Saeed",   phone: "3001234567",  address: "Rahim yar Khan", email: "toobasaeed851@gmail.com" },
+  { id: 2, name: "Merab Akbar",   phone: "03111234567", address: "Islamabad",      email: "Merab452@gmail.com" },
+  { id: 3, name: "Muhammad Ayan", phone: "03331234567", address: "Karachi",        email: "Ayan1090@gmail.com" },
+  { id: 4, name: "Aresha Saeed",  phone: "03227654321", address: "Lahore",         email: "Areshayy@gmail.com" }
+];
+var nextId = 5;
+var editingId = null;
+
+function showTable() {
+  var body = document.getElementById("tableBody");
+  body.innerHTML = "";
+  for (var i = 0; i < customers.length; i++) {
+    var c = customers[i];
+    body.innerHTML +=
+      "<tr>" +
+        "<td>" + c.id + "</td>" +
+        "<td>" + c.name + "</td>" +
+        "<td>" + c.phone + "</td>" +
+        "<td>" + c.address + "</td>" +
+        "<td>" + c.email + "</td>" +
+        "<td>" +
+          "<button class='edit-btn' onclick='editCustomer(" + c.id + ")'>Edit</button>" +
+          "<button class='delete-btn' onclick='deleteCustomer(" + c.id + ")'>Delete</button>" +
+        "</td>" +
+      "</tr>";
+  }
+}
+
+function showMessage(text) {
+  var m = document.getElementById("message");
+  m.innerText = text;
+  m.style.display = "block";
+}
+
+function showForm() {
+  editingId = null;
+  document.getElementById("formTitle").innerText = "Add Customer";
+  document.getElementById("nameInput").value = "";
+  document.getElementById("phoneInput").value = "";
+  document.getElementById("addressInput").value = "";
+  document.getElementById("emailInput").value = "";
+  document.getElementById("formBox").style.display = "block";
+}
+
+function hideForm() {
+  document.getElementById("formBox").style.display = "none";
+}
+
+function saveCustomer() {
+  var name = document.getElementById("nameInput").value;
+  var phone = document.getElementById("phoneInput").value;
+  var address = document.getElementById("addressInput").value;
+  var email = document.getElementById("emailInput").value;
+
+  if (name == "" || phone == "" || address == "" || email == "") {
+    alert("Saare fields likho.");
+    return;
+  }
+
+  if (editingId == null) {
+    customers.push({ id: nextId, name: name, phone: phone, address: address, email: email });
+    nextId++;
+    showMessage("Customer add ho gaya!");
+  } else {
+    for (var i = 0; i < customers.length; i++) {
+      if (customers[i].id == editingId) {
+        customers[i].name = name;
+        customers[i].phone = phone;
+        customers[i].address = address;
+        customers[i].email = email;
+      }
+    }
+    showMessage("Customer update ho gaya!");
+  }
+  hideForm();
+  showTable();
+}
+
+function editCustomer(id) {
+  for (var i = 0; i < customers.length; i++) {
+    if (customers[i].id == id) {
+      editingId = id;
+      document.getElementById("formTitle").innerText = "Edit Customer";
+      document.getElementById("nameInput").value = customers[i].name;
+      document.getElementById("phoneInput").value = customers[i].phone;
+      document.getElementById("addressInput").value = customers[i].address;
+      document.getElementById("emailInput").value = customers[i].email;
+      document.getElementById("formBox").style.display = "block";
+    }
+  }
+}
+
+function deleteCustomer(id) {
+  if (confirm("Kya aap sach mein delete karna chahti hain?")) {
+    var newList = [];
+    for (var i = 0; i < customers.length; i++) {
+      if (customers[i].id != id) {
+        newList.push(customers[i]);
+      }
+    }
+    customers = newList;
+    showMessage("Customer delete ho gaya!");
+    showTable();
+  }
+}
+
+showTable();
+</script>
+
+</body>
+</html>

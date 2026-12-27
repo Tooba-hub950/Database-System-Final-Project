@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-card">
+    <h2>{{ 'Edit' if row else 'Add' }} {{ cfg.title }}</h2>
+    <form method="POST">
+        {% if row %}
+        <label>{{ cols[0].label }}</label>
+        <input type="text" value="{{ row[0] }}" disabled>
+        {% endif %}
+
+        {% for c in cols[1:] %}
+        <label>{{ c.label }}</label>
+        <input
+            type="{{ 'number' if c.type == 'number' else ('date' if c.type == 'date' else 'text') }}"
+            {% if c.type == 'number' %}step="any"{% endif %}
+            name="field_{{ loop.index0 }}"
+            value="{{ row[loop.index] if row and row[loop.index] is not none else '' }}">
+        {% endfor %}
+
+        <div class="form-actions">
+            <button class="btn" type="submit">Save</button>
+            <a class="btn secondary" href="{{ url_for('list_rows', key=key) }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Category - Clothing Brand</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f6fa; padding: 30px; margin: 0; }
+  .container { max-width: 900px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  h1 { color: #4a3f8f; margin: 0; font-size: 24px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7ef; }
+  th { background: #4a3f8f; color: white; }
+  tr:hover { background: #f0eefb; }
+  button { padding: 8px 16px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 14px; }
+  button:hover { opacity: 0.8; }
+  .add-btn { background: #4a3f8f; }
+  .edit-btn { background: #f0a020; margin-right: 6px; }
+  .delete-btn { background: #d64545; }
+  .cancel-btn { background: #888; }
+  .form-box { display: none; background: #f0eefb; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+  .form-box label { display: block; margin-top: 10px; font-weight: bold; }
+  .form-box input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+  .form-buttons { margin-top: 15px; }
+  .message { display: none; background: #e3f6e8; color: #207a3c; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Category Management</h1>
+    <button class="add-btn" onclick="showForm()">+ Add Category</button>
+  </div>
+
+  <div class="form-box" id="formBox">
+    <h3 id="formTitle">Add Category</h3>
+    <label>Category Name</label>
+    <input type="text" id="nameInput" placeholder="Jaise: Shoes">
+    <label>Description</label>
+    <input type="text" id="descInput" placeholder="Jaise: Mens and Womens shoes">
+    <div class="form-buttons">
+      <button class="add-btn" onclick="saveCategory()">Save</button>
+      <button class="cancel-btn" onclick="hideForm()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Category ID</th>
+        <th>Category Name</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+</div>
+
+<script>
+var categories = [
+  { id: 1, name: "Dresses",     desc: "Women traditional and casual dresses" },
+  { id: 2, name: "Shirts",      desc: "Men casual and formal shirts" },
+  { id: 3, name: "Trousers",    desc: "Mens and Womens trousers" },
+  { id: 4, name: "Accessories", desc: "Fashion Accessories" }
+];
+var nextId = 5;
+var editingId = null;
+
+function showTable() {
+  var body = document.getElementById("tableBody");
+  body.innerHTML = "";
+  for (var i = 0; i < categories.length; i++) {
+    var c = categories[i];
+    body.innerHTML +=
+      "<tr>" +
+        "<td>" + c.id + "</td>" +
+        "<td>" + c.name + "</td>" +
+        "<td>" + c.desc + "</td>" +
+        "<td>" +
+          "<button class='edit-btn' onclick='editCategory(" + c.id + ")'>Edit</button>" +
+          "<button class='delete-btn' onclick='deleteCategory(" + c.id + ")'>Delete</button>" +
+        "</td>" +
+      "</tr>";
+  }
+}
+
+function showMessage(text) {
+  var m = document.getElementById("message");
+  m.innerText = text;
+  m.style.display = "block";
+}
+
+function showForm() {
+  editingId = null;
+  document.getElementById("formTitle").innerText = "Add Category";
+  document.getElementById("nameInput").value = "";
+  document.getElementById("descInput").value = "";
+  document.getElementById("formBox").style.display = "block";
+}
+
+function hideForm() {
+  document.getElementById("formBox").style.display = "none";
+}
+
+function saveCategory() {
+  var name = document.getElementById("nameInput").value;
+  var desc = document.getElementById("descInput").value;
+
+  if (name == "" || desc == "") {
+    alert("Name aur Description dono likho.");
+    return;
+  }
+
+  if (editingId == null) {
+    categories.push({ id: nextId, name: name, desc: desc });
+    nextId++;
+    showMessage("Category add ho gayi!");
+  } else {
+    for (var i = 0; i < categories.length; i++) {
+      if (categories[i].id == editingId) {
+        categories[i].name = name;
+        categories[i].desc = desc;
+      }
+    }
+    showMessage("Category update ho gayi!");
+  }
+  hideForm();
+  showTable();
+}
+
+function editCategory(id) {
+  for (var i = 0; i < categories.length; i++) {
+    if (categories[i].id == id) {
+      editingId = id;
+      document.getElementById("formTitle").innerText = "Edit Category";
+      document.getElementById("nameInput").value = categories[i].name;
+      document.getElementById("descInput").value = categories[i].desc;
+      document.getElementById("formBox").style.display = "block";
+    }
+  }
+}
+
+function deleteCategory(id) {
+  if (confirm("Kya aap sach mein delete karna chahti hain?")) {
+    var newList = [];
+    for (var i = 0; i < categories.length; i++) {
+      if (categories[i].id != id) {
+        newList.push(categories[i]);
+      }
+    }
+    categories = newList;
+    showMessage("Category delete ho gayi!");
+    showTable();
+  }
+}
+
+showTable();
+</script>
+
+</body>
+</html>

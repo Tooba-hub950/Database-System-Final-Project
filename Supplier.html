@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supplier - Clothing Brand</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f6fa; padding: 30px; margin: 0; }
+  .container { max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  h1 { color: #4a3f8f; margin: 0; font-size: 24px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7ef; }
+  th { background: #4a3f8f; color: white; }
+  tr:hover { background: #f0eefb; }
+  button { padding: 8px 16px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 14px; }
+  button:hover { opacity: 0.8; }
+  .add-btn { background: #4a3f8f; }
+  .edit-btn { background: #f0a020; margin-right: 6px; }
+  .delete-btn { background: #d64545; }
+  .cancel-btn { background: #888; }
+  .form-box { display: none; background: #f0eefb; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+  .form-box label { display: block; margin-top: 10px; font-weight: bold; }
+  .form-box input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+  .form-buttons { margin-top: 15px; }
+  .message { display: none; background: #e3f6e8; color: #207a3c; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Supplier Management</h1>
+    <button class="add-btn" onclick="showForm()">+ Add Supplier</button>
+  </div>
+
+  <div class="form-box" id="formBox">
+    <h3 id="formTitle">Add Supplier</h3>
+    <label>Supplier Name</label>
+    <input type="text" id="nameInput" placeholder="Jaise: Fashion Textile Ltd">
+    <label>Phone</label>
+    <input type="text" id="phoneInput" placeholder="Jaise: 3334567321">
+    <label>Email</label>
+    <input type="text" id="emailInput" placeholder="Jaise: fashion@gmail.com">
+    <label>Address</label>
+    <input type="text" id="addressInput" placeholder="Jaise: Lahore">
+    <div class="form-buttons">
+      <button class="add-btn" onclick="saveSupplier()">Save</button>
+      <button class="cancel-btn" onclick="hideForm()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Supplier ID</th>
+        <th>Supplier Name</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Address</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+</div>
+<script>
+var suppliers = [
+  { id: 1, name: "Fashion Textile Ltd", phone: "3334567321",  email: "fashion@gmail.com", address: "Lahore" },
+  { id: 2, name: "Style Fabrics",       phone: "03221239856", email: "style@gmail.com",   address: "Karachi" },
+  { id: 3, name: "Trend Suppliers",     phone: "3227432859",  email: "trend@gmail.com",   address: "Multan" },
+  { id: 4, name: "Royal Threads",       phone: "3228745361",  email: "Threads@gmail.com", address: "Islamabad" }
+];
+var nextId = 5;
+var editingId = null;
+
+function showTable() {
+  var body = document.getElementById("tableBody");
+  body.innerHTML = "";
+  for (var i = 0; i < suppliers.length; i++) {
+    var s = suppliers[i];
+    body.innerHTML +=
+      "<tr>" +
+        "<td>" + s.id + "</td>" +
+        "<td>" + s.name + "</td>" +
+        "<td>" + s.phone + "</td>" +
+        "<td>" + s.email + "</td>" +
+        "<td>" + s.address + "</td>" +
+        "<td>" +
+          "<button class='edit-btn' onclick='editSupplier(" + s.id + ")'>Edit</button>" +
+          "<button class='delete-btn' onclick='deleteSupplier(" + s.id + ")'>Delete</button>" +
+        "</td>" +
+      "</tr>";
+  }
+}
+
+function showMessage(text) {
+  var m = document.getElementById("message");
+  m.innerText = text;
+  m.style.display = "block";
+}
+
+function showForm() {
+  editingId = null;
+  document.getElementById("formTitle").innerText = "Add Supplier";
+  document.getElementById("nameInput").value = "";
+  document.getElementById("phoneInput").value = "";
+  document.getElementById("emailInput").value = "";
+  document.getElementById("addressInput").value = "";
+  document.getElementById("formBox").style.display = "block";
+}
+
+function hideForm() {
+  document.getElementById("formBox").style.display = "none";
+}
+
+function saveSupplier() {
+  var name = document.getElementById("nameInput").value;
+  var phone = document.getElementById("phoneInput").value;
+  var email = document.getElementById("emailInput").value;
+  var address = document.getElementById("addressInput").value;
+
+  if (name == "" || phone == "" || email == "" || address == "") {
+    alert("Saare fields likho.");
+    return;
+  }
+
+  if (editingId == null) {
+    suppliers.push({ id: nextId, name: name, phone: phone, email: email, address: address });
+    nextId++;
+    showMessage("Supplier add ho gaya!");
+  } else {
+    for (var i = 0; i < suppliers.length; i++) {
+      if (suppliers[i].id == editingId) {
+        suppliers[i].name = name;
+        suppliers[i].phone = phone;
+        suppliers[i].email = email;
+        suppliers[i].address = address;
+      }
+    }
+    showMessage("Supplier update ho gaya!");
+  }
+  hideForm();
+  showTable();
+}
+
+function editSupplier(id) {
+  for (var i = 0; i < suppliers.length; i++) {
+    if (suppliers[i].id == id) {
+      editingId = id;
+      document.getElementById("formTitle").innerText = "Edit Supplier";
+      document.getElementById("nameInput").value = suppliers[i].name;
+      document.getElementById("phoneInput").value = suppliers[i].phone;
+      document.getElementById("emailInput").value = suppliers[i].email;
+      document.getElementById("addressInput").value = suppliers[i].address;
+      document.getElementById("formBox").style.display = "block";
+    }
+  }
+}
+
+function deleteSupplier(id) {
+  if (confirm("Kya aap sach mein delete karna chahti hain?")) {
+    var newList = [];
+    for (var i = 0; i < suppliers.length; i++) {
+      if (suppliers[i].id != id) {
+        newList.push(suppliers[i]);
+      }
+    }
+    suppliers = newList;
+    showMessage("Supplier delete ho gaya!");
+    showTable();
+  }
+}
+
+showTable();
+</script>
+
+</body>
+</html>

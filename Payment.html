@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment - Clothing Brand</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f6fa; padding: 30px; margin: 0; }
+  .container { max-width: 1100px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  h1 { color: #4a3f8f; margin: 0; font-size: 24px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7ef; }
+  th { background: #4a3f8f; color: white; }
+  tr:hover { background: #f0eefb; }
+  button { padding: 8px 16px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 14px; }
+  button:hover { opacity: 0.8; }
+  .add-btn { background: #4a3f8f; }
+  .edit-btn { background: #f0a020; margin-right: 6px; }
+  .delete-btn { background: #d64545; }
+  .cancel-btn { background: #888; }
+  .form-box { display: none; background: #f0eefb; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+  .form-box label { display: block; margin-top: 10px; font-weight: bold; }
+  .form-box input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+  .form-buttons { margin-top: 15px; }
+  .message { display: none; background: #e3f6e8; color: #207a3c; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Payment Management</h1>
+    <button class="add-btn" onclick="showForm()">+ Add Payment</button>
+  </div>
+
+  <div class="form-box" id="formBox">
+    <h3 id="formTitle">Add Payment</h3>
+    <label>Order ID</label>
+    <input type="number" id="orderInput" placeholder="Jaise: 1">
+    <label>Payment Date</label>
+    <input type="date" id="dateInput">
+    <label>Payment Method</label>
+    <input type="text" id="methodInput" placeholder="Jaise: Cash">
+    <label>Amount</label>
+    <input type="number" id="amountInput" placeholder="Jaise: 4500">
+    <label>Payment Status</label>
+    <input type="text" id="statusInput" placeholder="Jaise: Paid">
+    <div class="form-buttons">
+      <button class="add-btn" onclick="savePayment()">Save</button>
+      <button class="cancel-btn" onclick="hideForm()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Payment ID</th>
+        <th>Order ID</th>
+        <th>Payment Date</th>
+        <th>Payment Method</th>
+        <th>Amount</th>
+        <th>Payment Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+</div>
+<script>
+var payments = [
+  { id: 1, orderId: 1, date: "2026-01-09", method: "Cash",        amount: 4500, status: "Paid" },
+  { id: 2, orderId: 2, date: "2026-03-09", method: "Credit Card", amount: 6000, status: "Paid" },
+  { id: 3, orderId: 3, date: "2026-05-12", method: "Cash",        amount: 8000, status: "Paid" },
+  { id: 4, orderId: 4, date: "2026-12-05", method: "Credit Card", amount: 5000, status: "Paid" }
+];
+var nextId = 5;
+var editingId = null;
+
+function showTable() {
+  var body = document.getElementById("tableBody");
+  body.innerHTML = "";
+  for (var i = 0; i < payments.length; i++) {
+    var p = payments[i];
+    body.innerHTML +=
+      "<tr>" +
+        "<td>" + p.id + "</td>" +
+        "<td>" + p.orderId + "</td>" +
+        "<td>" + p.date + "</td>" +
+        "<td>" + p.method + "</td>" +
+        "<td>" + p.amount + "</td>" +
+        "<td>" + p.status + "</td>" +
+        "<td>" +
+          "<button class='edit-btn' onclick='editPayment(" + p.id + ")'>Edit</button>" +
+          "<button class='delete-btn' onclick='deletePayment(" + p.id + ")'>Delete</button>" +
+        "</td>" +
+      "</tr>";
+  }
+}
+
+function showMessage(text) {
+  var m = document.getElementById("message");
+  m.innerText = text;
+  m.style.display = "block";
+}
+
+function showForm() {
+  editingId = null;
+  document.getElementById("formTitle").innerText = "Add Payment";
+  document.getElementById("orderInput").value = "";
+  document.getElementById("dateInput").value = "";
+  document.getElementById("methodInput").value = "";
+  document.getElementById("amountInput").value = "";
+  document.getElementById("statusInput").value = "";
+  document.getElementById("formBox").style.display = "block";
+}
+
+function hideForm() {
+  document.getElementById("formBox").style.display = "none";
+}
+
+function savePayment() {
+  var orderId = document.getElementById("orderInput").value;
+  var date = document.getElementById("dateInput").value;
+  var method = document.getElementById("methodInput").value;
+  var amount = document.getElementById("amountInput").value;
+  var status = document.getElementById("statusInput").value;
+
+  if (orderId == "" || date == "" || method == "" || amount == "" || status == "") {
+    alert("Saare fields likho.");
+    return;
+  }
+
+  if (editingId == null) {
+    payments.push({ id: nextId, orderId: orderId, date: date, method: method, amount: amount, status: status });
+    nextId++;
+    showMessage("Payment add ho gayi!");
+  } else {
+    for (var i = 0; i < payments.length; i++) {
+      if (payments[i].id == editingId) {
+        payments[i].orderId = orderId;
+        payments[i].date = date;
+        payments[i].method = method;
+        payments[i].amount = amount;
+        payments[i].status = status;
+      }
+    }
+    showMessage("Payment update ho gayi!");
+  }
+  hideForm();
+  showTable();
+}
+
+function editPayment(id) {
+  for (var i = 0; i < payments.length; i++) {
+    if (payments[i].id == id) {
+      editingId = id;
+      document.getElementById("formTitle").innerText = "Edit Payment";
+      document.getElementById("orderInput").value = payments[i].orderId;
+      document.getElementById("dateInput").value = payments[i].date;
+      document.getElementById("methodInput").value = payments[i].method;
+      document.getElementById("amountInput").value = payments[i].amount;
+      document.getElementById("statusInput").value = payments[i].status;
+      document.getElementById("formBox").style.display = "block";
+    }
+  }
+}
+
+function deletePayment(id) {
+  if (confirm("Kya aap sach mein delete karna chahti hain?")) {
+    var newList = [];
+    for (var i = 0; i < payments.length; i++) {
+      if (payments[i].id != id) {
+        newList.push(payments[i]);
+      }
+    }
+    payments = newList;
+    showMessage("Payment delete ho gayi!");
+    showTable();
+  }
+}
+
+showTable();
+</script>
+
+</body>
+</html>

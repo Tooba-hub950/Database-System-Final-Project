@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product - Clothing Brand</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f6fa; padding: 30px; margin: 0; }
+  .container { max-width: 1250px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  h1 { color: #4a3f8f; margin: 0; font-size: 24px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7ef; }
+  th { background: #4a3f8f; color: white; }
+  tr:hover { background: #f0eefb; }
+  button { padding: 8px 16px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 14px; }
+  button:hover { opacity: 0.8; }
+  .add-btn { background: #4a3f8f; }
+  .edit-btn { background: #f0a020; margin-right: 6px; }
+  .delete-btn { background: #d64545; }
+  .cancel-btn { background: #888; }
+  .form-box { display: none; background: #f0eefb; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+  .form-box label { display: block; margin-top: 10px; font-weight: bold; }
+  .form-box input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+  .form-buttons { margin-top: 15px; }
+  .message { display: none; background: #e3f6e8; color: #207a3c; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Product Management</h1>
+    <button class="add-btn" onclick="showForm()">+ Add Product</button>
+  </div>
+
+  <div class="form-box" id="formBox">
+    <h3 id="formTitle">Add Product</h3>
+    <label>Product Name</label>
+    <input type="text" id="nameInput" placeholder="Jaise: Floral Lawn Dress">
+    <label>Price</label>
+    <input type="number" id="priceInput" placeholder="Jaise: 5000">
+    <label>Size</label>
+    <input type="text" id="sizeInput" placeholder="Jaise: M">
+    <label>Color</label>
+    <input type="text" id="colorInput" placeholder="Jaise: Pink">
+    <label>Stock Quantity</label>
+    <input type="number" id="stockInput" placeholder="Jaise: 25">
+    <label>Category ID</label>
+    <input type="number" id="categoryInput" placeholder="Jaise: 1">
+    <label>Supplier ID</label>
+    <input type="number" id="supplierInput" placeholder="Jaise: 1">
+    <div class="form-buttons">
+      <button class="add-btn" onclick="saveProduct()">Save</button>
+      <button class="cancel-btn" onclick="hideForm()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Product ID</th>
+        <th>Product Name</th>
+        <th>Price</th>
+        <th>Size</th>
+        <th>Color</th>
+        <th>Stock Quantity</th>
+        <th>Category ID</th>
+        <th>Supplier ID</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+</div>
+<script>
+var products = [
+  { id: 1, name: "Floral Lawn Dress",   price: 5000, size: "M", color: "Pink",     stock: 25, categoryId: 1, supplierId: 1 },
+  { id: 2, name: "Cotton Casual Shirt", price: 3000, size: "M", color: "Black",    stock: 30, categoryId: 2, supplierId: 2 },
+  { id: 3, name: "Straight Trouser",    price: 2500, size: "M", color: "Black",    stock: 20, categoryId: 3, supplierId: 3 },
+  { id: 4, name: "Embroidered Dress",   price: 8000, size: "L", color: "Lavender", stock: 30, categoryId: 4, supplierId: 4 }
+];
+var nextId = 5;
+var editingId = null;
+
+function showTable() {
+  var body = document.getElementById("tableBody");
+  body.innerHTML = "";
+  for (var i = 0; i < products.length; i++) {
+    var p = products[i];
+    body.innerHTML +=
+      "<tr>" +
+        "<td>" + p.id + "</td>" +
+        "<td>" + p.name + "</td>" +
+        "<td>" + p.price + "</td>" +
+        "<td>" + p.size + "</td>" +
+        "<td>" + p.color + "</td>" +
+        "<td>" + p.stock + "</td>" +
+        "<td>" + p.categoryId + "</td>" +
+        "<td>" + p.supplierId + "</td>" +
+        "<td>" +
+          "<button class='edit-btn' onclick='editProduct(" + p.id + ")'>Edit</button>" +
+          "<button class='delete-btn' onclick='deleteProduct(" + p.id + ")'>Delete</button>" +
+        "</td>" +
+      "</tr>";
+  }
+}
+
+function showMessage(text) {
+  var m = document.getElementById("message");
+  m.innerText = text;
+  m.style.display = "block";
+}
+
+function showForm() {
+  editingId = null;
+  document.getElementById("formTitle").innerText = "Add Product";
+  document.getElementById("nameInput").value = "";
+  document.getElementById("priceInput").value = "";
+  document.getElementById("sizeInput").value = "";
+  document.getElementById("colorInput").value = "";
+  document.getElementById("stockInput").value = "";
+  document.getElementById("categoryInput").value = "";
+  document.getElementById("supplierInput").value = "";
+  document.getElementById("formBox").style.display = "block";
+}
+
+function hideForm() {
+  document.getElementById("formBox").style.display = "none";
+}
+
+function saveProduct() {
+  var name = document.getElementById("nameInput").value;
+  var price = document.getElementById("priceInput").value;
+  var size = document.getElementById("sizeInput").value;
+  var color = document.getElementById("colorInput").value;
+  var stock = document.getElementById("stockInput").value;
+  var categoryId = document.getElementById("categoryInput").value;
+  var supplierId = document.getElementById("supplierInput").value;
+
+  if (name == "" || price == "" || size == "" || color == "" || stock == "" || categoryId == "" || supplierId == "") {
+    alert("Saare fields likho.");
+    return;
+  }
+
+  if (editingId == null) {
+    products.push({ id: nextId, name: name, price: price, size: size, color: color, stock: stock, categoryId: categoryId, supplierId: supplierId });
+    nextId++;
+    showMessage("Product add ho gaya!");
+  } else {
+    for (var i = 0; i < products.length; i++) {
+      if (products[i].id == editingId) {
+        products[i].name = name;
+        products[i].price = price;
+        products[i].size = size;
+        products[i].color = color;
+        products[i].stock = stock;
+        products[i].categoryId = categoryId;
+        products[i].supplierId = supplierId;
+      }
+    }
+    showMessage("Product update ho gaya!");
+  }
+  hideForm();
+  showTable();
+}
+
+function editProduct(id) {
+  for (var i = 0; i < products.length; i++) {
+    if (products[i].id == id) {
+      editingId = id;
+      document.getElementById("formTitle").innerText = "Edit Product";
+      document.getElementById("nameInput").value = products[i].name;
+      document.getElementById("priceInput").value = products[i].price;
+      document.getElementById("sizeInput").value = products[i].size;
+      document.getElementById("colorInput").value = products[i].color;
+      document.getElementById("stockInput").value = products[i].stock;
+      document.getElementById("categoryInput").value = products[i].categoryId;
+      document.getElementById("supplierInput").value = products[i].supplierId;
+      document.getElementById("formBox").style.display = "block";
+    }
+  }
+}
+
+function deleteProduct(id) {
+  if (confirm("Kya aap sach mein delete karna chahti hain?")) {
+    var newList = [];
+    for (var i = 0; i < products.length; i++) {
+      if (products[i].id != id) {
+        newList.push(products[i]);
+      }
+    }
+    products = newList;
+    showMessage("Product delete ho gaya!");
+    showTable();
+  }
+}
+
+showTable();
+</script>
+
+</body>
+</html>

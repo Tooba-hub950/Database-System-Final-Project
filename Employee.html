@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee - Clothing Brand</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f6fa; padding: 30px; margin: 0; }
+  .container { max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  h1 { color: #4a3f8f; margin: 0; font-size: 24px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7ef; }
+  th { background: #4a3f8f; color: white; }
+  tr:hover { background: #f0eefb; }
+  button { padding: 8px 16px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 14px; }
+  button:hover { opacity: 0.8; }
+  .add-btn { background: #4a3f8f; }
+  .edit-btn { background: #f0a020; margin-right: 6px; }
+  .delete-btn { background: #d64545; }
+  .cancel-btn { background: #888; }
+  .form-box { display: none; background: #f0eefb; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+  .form-box label { display: block; margin-top: 10px; font-weight: bold; }
+  .form-box input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+  .form-buttons { margin-top: 15px; }
+  .message { display: none; background: #e3f6e8; color: #207a3c; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Employee Management</h1>
+    <button class="add-btn" onclick="showForm()">+ Add Employee</button>
+  </div>
+
+  <div class="form-box" id="formBox">
+    <h3 id="formTitle">Add Employee</h3>
+    <label>Name</label>
+    <input type="text" id="nameInput" placeholder="Jaise: Ali Khan">
+    <label>Position</label>
+    <input type="text" id="positionInput" placeholder="Jaise: Manager">
+    <label>Phone</label>
+    <input type="text" id="phoneInput" placeholder="Jaise: 3001234567">
+    <label>Salary</label>
+    <input type="number" id="salaryInput" placeholder="Jaise: 50000">
+    <div class="form-buttons">
+      <button class="add-btn" onclick="saveEmployee()">Save</button>
+      <button class="cancel-btn" onclick="hideForm()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Employee ID</th>
+        <th>Name</th>
+        <th>Position</th>
+        <th>Phone</th>
+        <th>Salary</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+</div>
+<script>
+var employees = [
+  { id: 1, name: "Jaweria",   position: "Manager",       phone: "3001112233", salary: 85000 },
+  { id: 2, name: "Hamza Ali", position: "Sales Officer", phone: "3112233344", salary: 60000 },
+  { id: 3, name: "Azka Saeed", position: "Store Manager", phone: "3223334455", salary: 70000 },
+  { id: 4, name: "Sara Ali",  position: "Accountant",    phone: "3111557321", salary: 75000 }
+];
+var nextId = 5;
+var editingId = null;
+
+function showTable() {
+  var body = document.getElementById("tableBody");
+  body.innerHTML = "";
+  for (var i = 0; i < employees.length; i++) {
+    var e = employees[i];
+    body.innerHTML +=
+      "<tr>" +
+        "<td>" + e.id + "</td>" +
+        "<td>" + e.name + "</td>" +
+        "<td>" + e.position + "</td>" +
+        "<td>" + e.phone + "</td>" +
+        "<td>" + e.salary + "</td>" +
+        "<td>" +
+          "<button class='edit-btn' onclick='editEmployee(" + e.id + ")'>Edit</button>" +
+          "<button class='delete-btn' onclick='deleteEmployee(" + e.id + ")'>Delete</button>" +
+        "</td>" +
+      "</tr>";
+  }
+}
+
+function showMessage(text) {
+  var m = document.getElementById("message");
+  m.innerText = text;
+  m.style.display = "block";
+}
+
+function showForm() {
+  editingId = null;
+  document.getElementById("formTitle").innerText = "Add Employee";
+  document.getElementById("nameInput").value = "";
+  document.getElementById("positionInput").value = "";
+  document.getElementById("phoneInput").value = "";
+  document.getElementById("salaryInput").value = "";
+  document.getElementById("formBox").style.display = "block";
+}
+
+function hideForm() {
+  document.getElementById("formBox").style.display = "none";
+}
+
+function saveEmployee() {
+  var name = document.getElementById("nameInput").value;
+  var position = document.getElementById("positionInput").value;
+  var phone = document.getElementById("phoneInput").value;
+  var salary = document.getElementById("salaryInput").value;
+
+  if (name == "" || position == "" || phone == "" || salary == "") {
+    alert("Saare fields likho.");
+    return;
+  }
+
+  if (editingId == null) {
+    employees.push({ id: nextId, name: name, position: position, phone: phone, salary: salary });
+    nextId++;
+    showMessage("Employee add ho gaya!");
+  } else {
+    for (var i = 0; i < employees.length; i++) {
+      if (employees[i].id == editingId) {
+        employees[i].name = name;
+        employees[i].position = position;
+        employees[i].phone = phone;
+        employees[i].salary = salary;
+      }
+    }
+    showMessage("Employee update ho gaya!");
+  }
+  hideForm();
+  showTable();
+}
+
+function editEmployee(id) {
+  for (var i = 0; i < employees.length; i++) {
+    if (employees[i].id == id) {
+      editingId = id;
+      document.getElementById("formTitle").innerText = "Edit Employee";
+      document.getElementById("nameInput").value = employees[i].name;
+      document.getElementById("positionInput").value = employees[i].position;
+      document.getElementById("phoneInput").value = employees[i].phone;
+      document.getElementById("salaryInput").value = employees[i].salary;
+      document.getElementById("formBox").style.display = "block";
+    }
+  }
+}
+
+function deleteEmployee(id) {
+  if (confirm("Kya aap sach mein delete karna chahti hain?")) {
+    var newList = [];
+    for (var i = 0; i < employees.length; i++) {
+      if (employees[i].id != id) {
+        newList.push(employees[i]);
+      }
+    }
+    employees = newList;
+    showMessage("Employee delete ho gaya!");
+    showTable();
+  }
+}
+
+showTable();
+</script>
+
+</body>
+</html>
